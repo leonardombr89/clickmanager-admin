@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormControl } 
 import { Router } from '@angular/router';
 import { MaterialModule } from 'src/app/material.module';
 import { CardHeaderComponent } from 'src/app/components/card-header/card-header.component';
-import { EmailServidorConfig, EmailServidorService, EmailServidorTesteRequest } from './email-servidor.service';
+import { EmailServidorConfig, EmailServidorConfigRequest, EmailServidorService, EmailServidorTesteRequest } from './email-servidor.service';
 import { ToastrService } from 'src/app/services/toastr.service';
 import { MatDialog } from '@angular/material/dialog';
 import { EmailServidorTesteDialogComponent } from './email-servidor-teste-dialog.component';
@@ -34,6 +34,7 @@ type CampoEmail = 'host' | 'porta' | 'usuario' | 'senha' | 'remetente';
 })
 export class EmailServidorComponent {
   form: FormGroup;
+  senhaConfigurada = false;
   private emailUsuario?: string;
   submitted = false;
   private mensagemPadraoTeste = 'E-mail de teste do servidor de e-mail do ClickManager. Se você recebeu esta mensagem, sua configuração está funcionando.';
@@ -66,9 +67,12 @@ export class EmailServidorComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const payload = this.form.value as EmailServidorConfig;
+    const payload = this.buildConfig();
     this.emailService.atualizar(payload).subscribe({
-      next: () => this.toastr.success('Configuração de e-mail salva'),
+      next: (config) => {
+        this.atualizarEstadoSenha(config);
+        this.toastr.success('Configuração de e-mail salva');
+      },
       error: (err) => this.exibirErro(err, 'Erro ao salvar configuração de e-mail'),
     });
   }
@@ -100,18 +104,7 @@ export class EmailServidorComponent {
   }
 
   private dispararTeste(result: { emailDestino: string; mensagem: string }): void {
-    const config = this.form.getRawValue() as EmailServidorConfig & { id?: number };
-    const payload: EmailServidorTesteRequest = {
-      emailDestino: result.emailDestino,
-      mensagem: result.mensagem,
-      host: config.host,
-      porta: config.porta,
-      usuario: config.usuario,
-      senha: config.senha,
-      remetente: config.remetente,
-      usarSsl: config.usarSsl,
-      id: (config as any).id
-    };
+    const payload: EmailServidorTesteRequest = { ...this.buildConfig(), ...result };
 
     this.emailService.testarEnvio(payload).subscribe({
       next: () => {
@@ -165,11 +158,24 @@ export class EmailServidorComponent {
     this.emailService.obter().subscribe({
       next: (cfg) => {
         if (cfg) {
-          this.form.patchValue(cfg);
+          const { host, porta, usuario, remetente, usarSsl } = cfg;
+          this.form.patchValue({ host, porta, usuario, remetente, usarSsl });
         }
+        this.atualizarEstadoSenha(cfg);
       },
       error: (err) => this.exibirErro(err, 'Não foi possível carregar configuração de e-mail'),
     });
+  }
+
+  private buildConfig(): EmailServidorConfigRequest {
+    const { host, porta, usuario, senha, remetente, usarSsl } = this.form.getRawValue();
+    return { host, porta, usuario, remetente, usarSsl, ...(senha ? { senha } : {}) };
+  }
+
+  private atualizarEstadoSenha(config: EmailServidorConfig | null): void {
+    this.senhaConfigurada = config?.senhaConfigurada === true;
+    this.senhaControl.setValidators(this.senhaConfigurada ? null : Validators.required);
+    this.senhaControl.reset('', { emitEvent: false });
   }
 
   private exibirErro(err: any, fallback: string): void {
