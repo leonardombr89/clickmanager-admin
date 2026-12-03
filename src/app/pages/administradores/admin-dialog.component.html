@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+<form [formGroup]="form" (ngSubmit)="salvar()">
+  <mat-dialog-content class="admin-form">
+    @if (conta) {
+      <p><strong>{{ conta.nome }}</strong><br>{{ conta.email }}</p>
+    }
+    @if (acao.tipo === 'novo' || acao.tipo === 'editar') {
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" maxlength="150" required>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" formControlName="email" maxlength="254" required>
+      </mat-form-field>
+    }
+    @if (acao.tipo === 'novo') {
+      <p>Este administrador terá acesso integral à administração da plataforma.</p>
+      <mat-checkbox formControlName="ativo">Ativo desde o cadastro</mat-checkbox>
+    }
+    @if (acao.tipo === 'novo' || acao.tipo === 'senha') {
+      <p>Use de 15 a 128 caracteres. A senha deverá ser alterada no próximo acesso.</p>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ acao.tipo === 'novo' ? 'Senha inicial' : 'Nova senha temporária' }}</mat-label>
+        <input matInput type="password" autocomplete="new-password" formControlName="senha" maxlength="256">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Confirme a senha</mat-label>
+        <input matInput type="password" autocomplete="new-password" formControlName="confirmacaoSenha" maxlength="256">
+      </mat-form-field>
+    }
+    @if (emailAlterado || acao.tipo === 'senha') {
+      <p>Ao confirmar, todas as sessões da conta alterada serão encerradas.</p>
+      <mat-form-field appearance="outline">
+        <mat-label>Senha da sua conta</mat-label>
+        <input matInput type="password" autocomplete="current-password" formControlName="senhaOperador" maxlength="256">
+      </mat-form-field>
+    }
+    @if (acao.tipo === 'situacao') {
+      <p>{{ conta?.ativo ? 'O acesso e todas as sessões dessa conta serão encerrados.' : 'A conta poderá entrar novamente.' }}</p>
+    }
+    @if (emailAlterado || acao.tipo === 'senha' || acao.tipo === 'situacao') {
+      <mat-checkbox formControlName="confirmado">Confirmo a alteração desta conta</mat-checkbox>
+    }
+    @if (erro) { <p class="text-error" role="alert">{{ erro }}</p> }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="enviando">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="enviando">
+      {{ enviando ? 'Salvando…' : (acao.tipo === 'situacao' ? titulo : 'Salvar') }}
+    </button>
+  </mat-dialog-actions>
+</form>

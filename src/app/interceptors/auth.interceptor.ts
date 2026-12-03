@@ -42,8 +42,8 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        if (error.status === 401) {
-          this.authService.logout();
+        if (error.status === 401 && token === this.tokenStorage.getToken()) {
+          this.authService.encerrarSessaoLocal();
         }
 
         return throwError(() => error);

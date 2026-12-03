@@ -67,7 +67,7 @@ describe('AuthInterceptor', () => {
   beforeEach(() => {
     storage = jasmine.createSpyObj('AuthTokenStorageService', ['getToken']);
     storage.getToken.and.returnValue(token);
-    auth = jasmine.createSpyObj('AuthService', ['logout']);
+    auth = jasmine.createSpyObj('AuthService', ['encerrarSessaoLocal']);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptorsFromDi()),
@@ -114,7 +114,7 @@ describe('AuthInterceptor', () => {
       const request = requests.expectOne(url);
       expect(request.request.headers.has('Authorization')).toBeFalse();
       request.flush(null, { status: 401, statusText: 'Unauthorized' });
-      expect(auth.logout).not.toHaveBeenCalled();
+      expect(auth.encerrarSessaoLocal).not.toHaveBeenCalled();
     });
   }
 
@@ -125,14 +125,14 @@ describe('AuthInterceptor', () => {
     const request = requests.expectOne(empresas);
     expect(request.request.headers.get('Authorization')).toBe('Bearer ' + expiredToken);
     request.flush(null, { status: 401, statusText: 'Unauthorized' });
-    expect(auth.logout).toHaveBeenCalledTimes(1);
+    expect(auth.encerrarSessaoLocal).toHaveBeenCalledTimes(1);
   });
 
   for (const url of [empresas, externo]) {
     it('propaga 403 sem logout em ' + url, () => {
       http.get(url).subscribe({ error: error => expect(error.status).toBe(403) });
       requests.expectOne(url).flush(null, { status: 403, statusText: 'Forbidden' });
-      expect(auth.logout).not.toHaveBeenCalled();
+      expect(auth.encerrarSessaoLocal).not.toHaveBeenCalled();
     });
   }
 });

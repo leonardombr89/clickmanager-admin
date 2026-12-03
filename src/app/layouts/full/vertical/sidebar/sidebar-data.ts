@@ -5,6 +5,12 @@ export const navItems: NavItem[] = [
     navCap: 'Admin'
   },
   {
+    displayName: 'Administradores',
+    iconName: 'users',
+    bgcolor: 'primary',
+    route: '/administradores',
+  },
+  {
     displayName: 'Dashboard',
     iconName: 'layout-dashboard',
     bgcolor: 'primary',

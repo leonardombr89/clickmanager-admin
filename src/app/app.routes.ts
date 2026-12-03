@@ -13,7 +13,7 @@ export const routes: Routes = [
   {
     path: '',
     component: FullComponent,
-    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     children: [
       {
         path: '',
@@ -84,6 +84,18 @@ export const routes: Routes = [
             { title: 'Adoção' }
           ]
         }
+      },
+      {
+        path: 'administradores',
+        loadComponent: () => import('./pages/administradores/administradores.component')
+          .then(m => m.AdministradoresComponent),
+        data: { title: 'Administradores' },
+      },
+      {
+        path: 'minha-conta',
+        loadComponent: () => import('./pages/administradores/minha-conta.component')
+          .then(m => m.MinhaContaComponent),
+        data: { title: 'Minha conta' },
       },
       {
         path: 'configuracoes',
@@ -289,6 +301,17 @@ export const routes: Routes = [
         }
       }
     ],
+  },
+  {
+    path: '',
+    component: BlankComponent,
+    canActivateChild: [AuthGuard],
+    children: [{
+      path: 'alterar-senha',
+      loadComponent: () => import('./pages/administradores/minha-conta.component')
+        .then(m => m.MinhaContaComponent),
+      data: { trocaObrigatoria: true },
+    }],
   },
   {
     path: '',
