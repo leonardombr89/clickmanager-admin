@@ -65,11 +65,11 @@ As imagens usam dados demonstrativos de uma API fixture em loopback, com o bundl
 
 ## Implantação e rollback
 
-1. Preservar a migration 157 e os controles SMTP anteriores. Aplicar a 158 e coordenar o corte do Backend e do Admin, sem deixar versões antigas atendendo o backoffice após ativar a identidade individual.
-2. Injetar um segredo forte e exclusivo do JWT administrativo. Provisionar temporariamente as quatro variáveis `CLICKMANAGER_ADMIN_BOOTSTRAP_*` do [módulo Administração](../../../clickmanager-backend/docs/platform/administracao.md#identidade-administrativa-individual), em uma instância controlada. O banco deve estar vazio de identidades. Validar criação, login restrito e troca da senha. Remover a senha inicial e desativar a flag.
-3. Publicar o Admin compatível, atualizar os assets protegidos pelo service worker e verificar rejeição de JWTs antigos. Retirar as antigas variáveis de username e password dos ambientes. Criar um segundo administrador individual e confirmar o acesso do titular.
+1. Preparar o Admin e o Backend novos como um par. Manter a versão atual e sua configuração de acesso até validar o par novo em rota privada. Em instalação única, usar uma janela para validar antes de reabrir o Admin. O [roteiro de transição](../../../clickmanager-backend/docs/platform/administracao.md#transição-da-conta-administrativa-de-ambiente) contém os nomes exatos das variáveis e como injetá-las no processo do Backend.
+2. Com o bootstrap habilitado, iniciar o Backend para aplicar a migration 158 e criar a conta. No Admin novo, abrir `/login`, usar e-mail e senha temporária, concluir `/alterar-senha` e entrar de novo com a senha definitiva. Confirmar Minha conta, Dashboard e Administradores.
+3. Depois do primeiro acesso pleno, desabilitar o bootstrap, retirar as três variáveis temporárias e reiniciar o Backend. Confirmar o acesso pleno em uma sessão limpa. Só então abrir a rota normal com o par novo, confirmar o login por ela e retirar `CLICKMANAGER_ADMIN_USERNAME` e `CLICKMANAGER_ADMIN_PASSWORD` da configuração antiga. Manter `CLICKMANAGER_ADMIN_JWT_SECRET`. Atualizar os assets do service worker e verificar a rejeição dos JWTs antigos.
 4. Validar o ingress HTTPS e as cotas de login na topologia de proxy. Monitorar 429, disponibilidade de banco e falhas de bootstrap. Se todas as identidades ficarem inacessíveis por incidente fora da operação normal, conter o acesso ao backoffice e usar recuperação controlada pelo DBA e equipe de segurança com o formato de hash suportado e nova versão de sessão. O bootstrap só cria em banco administrativo vazio.
-5. O rollback seguro requer uma versão que reconheça a tabela, os hashes e a versão de sessão, mantendo as proteções SMTP instaladas. Se uma regressão exigir voltar a uma versão que ainda usa a conta fixa, suspender o backoffice administrativo e publicar uma correção compatível. Preservar tabela e sessões revogadas. Nenhuma reversão deve reativar a conta antiga ou descartar os administradores cadastrados.
+5. O rollback do Admin já migrado usa uma versão compatível com a tabela, os hashes e a versão de sessão. Preservar as contas, as sessões revogadas e os controles SMTP. Se a versão compatível estiver indisponível, manter o backoffice suspenso até a correção.
 
 ## Validação
 
@@ -77,13 +77,15 @@ O baseline do Backend aprovou 58 testes focados. A primeira tentativa do baselin
 
 | Verificação final | Resultado |
 |---|---|
-| Backend com Maven `package` | 90 testes focados aprovados, incluindo 7 testes de integração com PostgreSQL e filtros reais. JAR gerado |
+| Backend com Maven `package` | 91 testes focados aprovados, incluindo 8 testes de integração com PostgreSQL e filtros reais. JAR gerado |
 | Arquitetura e segurança | Administração, Identidade, Assinaturas, regras de segurança e roteamento aprovados. JWT empresarial, SMTP e logs externos cobertos pelas regressões focadas |
 | Admin com Chrome Headless | 144 testes Angular aprovados. Os 5 testes de ícones do pré-teste também aprovaram |
 | Build Admin | Build de produção concluído |
 | Homologação visual local | 11 capturas sanitizadas com administradores fictícios |
 
 A suíte integral do Backend e a aplicação da cadeia de migrations sobre uma cópia de produção ficaram fora desta execução. A migration 158 foi aplicada no banco PostgreSQL isolado. A navegação visual usou API simulada e os contratos sensíveis foram exercitados nos testes de integração do Backend.
+
+O teste adicional de transição partiu de PostgreSQL sem administradores e usou quatro inicializações do Spring Boot, com as variáveis de ambiente aplicadas à configuração do Backend. Confirmou que somente as variáveis legadas não criam conta nem permitem login. Em seguida, validou a criação via bootstrap, a troca obrigatória e o acesso pleno a Minha conta, Dashboard e Administradores com a senha definitiva. Após reiniciar com o bootstrap desabilitado e, depois, sem as variáveis antigas, o login permaneceu funcional com o mesmo ID. A senha temporária e a credencial antiga foram rejeitadas.
 
 ## Decisão
 
