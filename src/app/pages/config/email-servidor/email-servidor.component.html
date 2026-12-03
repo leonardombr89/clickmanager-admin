@@ -29,11 +29,13 @@
           </ds-field>
         </div>
         <div class="col-md-6">
-          <ds-field label="Senha" htmlFor="senha" [required]="!senhaConfigurada" [error]="error('senha')">
+          <ds-field label="Senha" htmlFor="senha" [required]="senhaObrigatoria" [error]="error('senha')">
             <input id="senha" dsInput formControlName="senha" placeholder="Digite a senha" type="password"
               maxlength="200" autocomplete="new-password" [invalid]="invalid('senha')">
           </ds-field>
-          @if (senhaConfigurada) {
+          @if (conexaoAlterada) {
+              <p>Ao alterar os dados de conexão do servidor SMTP, informe novamente a senha por segurança.</p>
+            } @else if (senhaConfigurada) {
             <p>Senha configurada. Preencha somente se desejar alterá-la.</p>
           }
         </div>

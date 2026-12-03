@@ -85,15 +85,27 @@ describe('EmailServidorComponent (Design System pilot)', () => {
     expect(component.form.valid).toBeTrue();
   });
 
-  it('permite editar servidor, porta e usuário sem enviar senha', () => {
+  it('permite editar remetente sem enviar senha', () => {
     email.obter.and.returnValue(of(salva));
     abrir();
-    const alteracoes = { host: 'novo.example.test', porta: 2525, usuario: 'novo@example.test' };
+    const alteracoes = { remetente: 'novo@example.test' };
     component.form.patchValue(alteracoes);
     component.salvar();
 
     expect(email.atualizar).toHaveBeenCalledWith({ ...campos, ...alteracoes });
     expect(component.senhaControl.value).toBe('');
+  });
+
+  it('exige senha nova ao trocar a conexão e volta a aceitar a senha salva ao restaurar', () => {
+    email.obter.and.returnValue(of(salva));
+    abrir();
+    component.form.patchValue({ porta: 2525 });
+    component.salvar();
+    fixture.detectChanges();
+    expect(email.atualizar).not.toHaveBeenCalled();
+    expect(html.textContent).toContain('informe novamente a senha');
+    component.form.patchValue({ porta: '587' });
+    expect(component.senhaObrigatoria).toBeFalse();
   });
 
   it('cria configuração com senha e permite substituição explícita sem trim', () => {

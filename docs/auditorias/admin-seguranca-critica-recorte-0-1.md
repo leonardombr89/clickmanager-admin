@@ -98,3 +98,13 @@ MockMvc executa o SecurityConfig e JwtAuthFilter reais com identidade sintética
 ## Entrega local
 
 O histórico desta entrega é a branch `fix/admin-seguranca-critica-0-1` em cada repositório. O commit do Backend é `7f38cf0122cb7c236bf8d13f25a7eba82605c16e`, o do App é `4926d9ba18e83c6a2dec80ca5aa125816d119dea` e o do Admin inclui este documento. A auditoria anterior do Admin e os arquivos locais de documentação e performance do Backend permanecem fora dos commits.
+
+## Atualização da matriz no Recorte 0.1.1
+
+As linhas anteriores registram o estado histórico do Recorte 0.1. A [entrega complementar](admin-seguranca-complementar-recorte-0-1-1.md) acrescenta as evidências abaixo.
+
+| ID | Situação no Recorte 0.1.1 | Evidência e condição operacional |
+|---|---|---|
+| S08 | Corrigido no código, migração produtiva pendente | `SmtpCredenciais`, changeset 157 e `SmtpMigracao`. Criptografia, transição e concorrência testadas em PostgreSQL 16 sintético. Fornecer a chave e executar o plano antes de desativar a leitura legada |
+| S09 | Corrigido no código | Mudança de conexão exige credencial nova, com versionamento otimista. `SmtpDestino` fixa o IP validado no transporte e preserva a verificação TLS. Homologação exige controle de saída da infraestrutura |
+| S14 | Corrigido nos fluxos revisados | Logs do HTTP client, webhook e cliente Asaas retêm dados técnicos. Testes verificam preservação do resultado e ausência de marcadores sensíveis |

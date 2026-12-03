@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -33,8 +34,10 @@ type CampoEmail = 'host' | 'porta' | 'usuario' | 'senha' | 'remetente';
   styleUrls: ['./email-servidor.component.scss']
 })
 export class EmailServidorComponent {
+  private readonly destroyRef = inject(DestroyRef);
   form: FormGroup;
   senhaConfigurada = false;
+  private conexaoSalva: EmailServidorConfig | null = null;
   private emailUsuario?: string;
   submitted = false;
   private mensagemPadraoTeste = 'E-mail de teste do servidor de e-mail do ClickManager. Se você recebeu esta mensagem, sua configuração está funcionando.';
@@ -55,6 +58,8 @@ export class EmailServidorComponent {
       remetente: ['', [Validators.required, Validators.email]],
       usarSsl: [true]
     });
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.validarObrigatoriedadeSenha());
     this.carregar();
     this.authService.usuario$.subscribe(usuario => {
       this.emailUsuario = usuario?.email || undefined;
@@ -169,13 +174,34 @@ export class EmailServidorComponent {
 
   private buildConfig(): EmailServidorConfigRequest {
     const { host, porta, usuario, senha, remetente, usarSsl } = this.form.getRawValue();
-    return { host, porta, usuario, remetente, usarSsl, ...(senha ? { senha } : {}) };
+    return { host, porta: Number(porta), usuario, remetente, usarSsl, ...(senha ? { senha } : {}) };
   }
 
   private atualizarEstadoSenha(config: EmailServidorConfig | null): void {
+    this.conexaoSalva = config;
     this.senhaConfigurada = config?.senhaConfigurada === true;
-    this.senhaControl.setValidators(this.senhaConfigurada ? null : Validators.required);
     this.senhaControl.reset('', { emitEvent: false });
+    this.validarObrigatoriedadeSenha();
+  }
+
+  get conexaoAlterada(): boolean {
+    if (!this.conexaoSalva) {
+      return false;
+    }
+    const { host, porta, usuario, usarSsl } = this.buildConfig();
+    return host.trim().toLowerCase() !== this.conexaoSalva.host.trim().toLowerCase()
+      || Number(porta) !== this.conexaoSalva.porta
+      || usuario.trim() !== this.conexaoSalva.usuario.trim()
+      || usarSsl !== this.conexaoSalva.usarSsl;
+  }
+
+  get senhaObrigatoria(): boolean {
+    return !this.senhaConfigurada || this.conexaoAlterada;
+  }
+
+  private validarObrigatoriedadeSenha(): void {
+    this.senhaControl.setValidators(this.senhaObrigatoria ? [Validators.required, Validators.pattern(/\S/)] : null);
+    this.senhaControl.updateValueAndValidity({ emitEvent: false });
   }
 
   private exibirErro(err: any, fallback: string): void {
