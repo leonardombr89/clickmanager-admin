@@ -3,7 +3,12 @@
   {{ item.navCap }}
 </div>
 } @if(!item.navCap && !item.external && !item.twoLines) {
-<a mat-list-item (click)="onItemSelected(item)" [ngClass]="{
+<a mat-list-item (click)="onItemSelected(item)"
+  (keydown.enter)="$event.preventDefault(); !item.disabled && onItemSelected(item)"
+  [attr.tabindex]="item.disabled ? -1 : 0"
+  [attr.aria-label]="item.displayName | translate"
+  [attr.aria-current]="item.route && router.isActive(item.route, true) ? 'page' : null"
+  [ngClass]="{
       'mat-toolbar mat-primary activeMenu': item.route
         ? router.isActive(item.route, true)
         : false,
@@ -15,9 +20,8 @@
   @if(item.children && item.children.length) {
   <span class="arrow-icon" fxFlex>
     <span fxFlex></span>
-    <mat-icon [@indicatorRotate]="expanded ? 'expanded' : 'collapsed'">
-      expand_more
-    </mat-icon>
+    <span class="submenu-chevron" aria-hidden="true"
+      [@indicatorRotate]="expanded ? 'expanded' : 'collapsed'"></span>
   </span>
   } @if(item.chip){
   <span>

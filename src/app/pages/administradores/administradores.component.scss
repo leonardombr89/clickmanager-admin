@@ -20,7 +20,7 @@
   table { width: 100%; border-collapse: collapse; }
   th, td {
     padding: 10px 12px;
-    border-bottom: 1px solid var(--mat-sys-outline-variant, #dedede);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
     text-align: start;
     overflow-wrap: anywhere;
   }
@@ -80,7 +80,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      border-bottom: 1px solid var(--mat-sys-outline-variant, #dedede);
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
       padding: 10px 0;
     }
 
@@ -94,4 +94,8 @@
 
     .admin-contas__ultimo-login::before { content: 'Último login · '; }
   }
+}
+
+.admin-conta--obrigatoria mat-card {
+  border-top: 3px solid var(--admin-primary);
 }

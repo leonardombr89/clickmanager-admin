@@ -46,7 +46,8 @@
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close [disabled]="enviando">Cancelar</button>
-    <button mat-flat-button color="primary" type="submit" [disabled]="enviando">
+    <button mat-flat-button color="primary" type="submit"
+      [class.admin-destructive]="acao.tipo === 'situacao' && conta?.ativo" [disabled]="enviando">
       {{ enviando ? 'Salvando…' : (acao.tipo === 'situacao' ? titulo : 'Salvar') }}
     </button>
   </mat-dialog-actions>

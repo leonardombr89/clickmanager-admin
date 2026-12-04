@@ -75,9 +75,9 @@
   padding: 28px;
   color: #f8fafc;
   background:
-    radial-gradient(circle at top right, rgba(251, 191, 36, 0.24), transparent 28%),
-    linear-gradient(135deg, #0f172a 0%, #162b4d 56%, #1f4b73 100%);
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    radial-gradient(circle at top right, var(--admin-shell-border), transparent 48%),
+    linear-gradient(135deg, var(--admin-shell), var(--admin-shell-hover));
+  box-shadow: 0 24px 60px rgb(16 47 53 / 18%);
 }
 
 .hero-panel::after {
@@ -87,7 +87,8 @@
   width: 260px;
   height: 260px;
   border-radius: 50%;
-  background: rgba(59, 130, 246, 0.16);
+  background: var(--admin-accent);
+  opacity: 0.12;
 }
 
 .hero-grid {
@@ -131,6 +132,16 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 22px;
+
+  .mat-mdc-outlined-button {
+    --mat-button-outlined-label-text-color: var(--admin-shell-text);
+    --mat-button-outlined-outline-color: var(--admin-shell-muted);
+    --mat-button-outlined-state-layer-color: var(--admin-shell-text);
+
+    &:focus-visible {
+      outline-color: var(--admin-accent);
+    }
+  }
 }
 
 .hero-summary {
