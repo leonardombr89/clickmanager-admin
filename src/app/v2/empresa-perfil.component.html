@@ -1,0 +1,85 @@
+@let resultado = contexto.detalhe();
+@if (resultado.estado === 'pronto') {
+  @let empresa = resultado.dados;
+  @let dimensoes = empresa.dimensoes;
+  <div class="secoes">
+    @if (cadastral) {
+      <app-v2-secao titulo="Identificação">
+        <dl>
+          <div><dt>Nome cadastral</dt><dd>{{ empresa.nome }}</dd></div>
+          <div><dt>Identificador</dt><dd>#{{ empresa.id }}</dd></div>
+          <div><dt>CNPJ</dt><dd>{{ empresa.cnpj || 'Não informado' }}</dd></div>
+          <div><dt>Tipo cadastral</dt><dd>{{ rotulo(tipos, dimensoes?.tipoEmpresa, 'Não informado') }}</dd></div>
+          <div><dt>Situação cadastral</dt><dd>{{ rotulo(cadastro, dimensoes?.situacaoCadastral, 'Não determinada') }}</dd></div>
+          <div><dt>Data de cadastro</dt><dd>{{ (empresa.dataCriacao | date:'dd/MM/yyyy') || 'Não informada' }}</dd></div>
+        </dl>
+      </app-v2-secao>
+      <app-v2-secao titulo="Contato e responsável">
+        <dl>
+          <div><dt>E-mail da empresa</dt><dd>{{ empresa.email || 'Não informado' }}</dd></div>
+          <div><dt>Telefone da empresa</dt><dd>{{ empresa.telefone || 'Não informado' }}</dd></div>
+          <div><dt>Responsável</dt><dd>{{ empresa.responsavelNome || 'Não informado' }}</dd></div>
+          <div><dt>E-mail do responsável</dt><dd>{{ empresa.responsavelEmail || 'Não informado' }}</dd></div>
+          <div><dt>Telefone do responsável</dt><dd>{{ empresa.responsavelTelefone || 'Não informado' }}</dd></div>
+        </dl>
+      </app-v2-secao>
+      <app-v2-secao titulo="Endereço">
+        @if (empresa.endereco; as endereco) {
+          <dl>
+            <div><dt>Logradouro</dt><dd>{{ endereco.logradouro || 'Não informado' }}</dd></div>
+            <div><dt>Número</dt><dd>{{ endereco.numero || 'Não informado' }}</dd></div>
+            @if (endereco.complemento) { <div><dt>Complemento</dt><dd>{{ endereco.complemento }}</dd></div> }
+            <div><dt>Bairro</dt><dd>{{ endereco.bairro || 'Não informado' }}</dd></div>
+            <div><dt>Cidade</dt><dd>{{ endereco.cidade || empresa.cidade || 'Não informada' }}</dd></div>
+            <div><dt>UF</dt><dd>{{ endereco.estado || 'Não informada' }}</dd></div>
+            <div><dt>CEP</dt><dd>{{ endereco.cep || 'Não informado' }}</dd></div>
+          </dl>
+        } @else {
+          <p>{{ empresa.cidade ? 'Cidade: ' + empresa.cidade : 'Endereço não informado.' }}</p>
+        }
+      </app-v2-secao>
+    } @else {
+      <app-v2-secao titulo="Assinatura">
+        @if (dimensoes?.assinatura; as assinatura) {
+          <dl>
+            <div><dt>Estado gravado</dt><dd>{{ rotulo(assinaturas, assinatura.status) }}</dd></div>
+            <div><dt>Plano</dt><dd>{{ assinatura.plano || 'Não informado' }}</dd></div>
+            <div><dt>Preço de tabela</dt><dd>
+              @if (assinatura.precoTabelaCentavos != null && assinatura.moeda) {
+                {{ assinatura.precoTabelaCentavos / 100 | currency:assinatura.moeda:'code' }}
+              } @else { Não informado }
+            </dd></div>
+            <div><dt>Periodicidade</dt><dd>{{ rotulo(periodos, assinatura.periodicidade, assinatura.periodicidade || 'Não informada') }}</dd></div>
+            <div><dt>Início</dt><dd>{{ (assinatura.inicio | date:'dd/MM/yyyy') || 'Não informado' }}</dd></div>
+            <div><dt>Fim</dt><dd>{{ (assinatura.fim | date:'dd/MM/yyyy') || 'Não informado' }}</dd></div>
+            @if (assinatura.trialFim) { <div><dt>Fim do trial</dt><dd>{{ assinatura.trialFim | date:'dd/MM/yyyy' }}</dd></div> }
+            @if (assinatura.proximaCobranca) { <div><dt>Próxima cobrança</dt><dd>{{ assinatura.proximaCobranca | date:'dd/MM/yyyy' }}</dd></div> }
+          </dl>
+        } @else { <p>{{ dimensoes ? 'Sem assinatura cadastrada.' : 'Assinatura não determinada.' }}</p> }
+        <p class="nota">Situação financeira: não determinada.</p>
+      </app-v2-secao>
+      <app-v2-secao titulo="Adoção e configuração">
+        <dl>
+          <div><dt>Usuários habilitados</dt><dd>{{ dimensoes?.usuariosHabilitados ?? 'Não informado' }}</dd></div>
+          <div><dt>Configuração efetiva</dt><dd>
+            @if (dimensoes?.configuracao; as configuracao) { {{ configuracao.percentual }}% · {{ configuracao.criteriosConcluidos }} de {{ configuracao.criteriosAplicaveis }} critérios }
+            @else { {{ dimensoes?.tipoEmpresa === 'DEPOSITO' ? 'Não aplicável' : 'Não determinada' }} }
+          </dd></div>
+          <div><dt>Onboarding</dt><dd>{{ rotulo(onboarding, dimensoes?.situacaoOnboarding) }}</dd></div>
+          <div><dt>Ativação</dt><dd>{{ rotulo(ativacao, dimensoes?.situacaoAtivacao, 'Não determinada') }}</dd></div>
+          <div><dt>Recência dos eventos</dt><dd>{{ rotulo(recencia, dimensoes?.recencia?.faixa) }}</dd></div>
+          <div><dt>Último evento registrado</dt><dd>{{ (dimensoes?.recencia?.ultimoEventoEm | date:'dd/MM/yyyy HH:mm') || 'Sem data registrada' }}</dd></div>
+        </dl>
+        <a class="acao" routerLink="../adocao" queryParamsHandling="preserve">Ver adoção</a>
+      </app-v2-secao>
+      <app-v2-secao titulo="Contato">
+        <dl>
+          <div><dt>Responsável</dt><dd>{{ empresa.responsavelNome || 'Não informado' }}</dd></div>
+          <div><dt>E-mail do responsável</dt><dd>{{ empresa.responsavelEmail || 'Não informado' }}</dd></div>
+          <div><dt>Telefone do responsável</dt><dd>{{ empresa.responsavelTelefone || 'Não informado' }}</dd></div>
+        </dl>
+        <a class="acao" routerLink="../dados" queryParamsHandling="preserve">Ver dados cadastrais</a>
+      </app-v2-secao>
+    }
+  </div>
+}

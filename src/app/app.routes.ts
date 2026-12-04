@@ -11,6 +11,10 @@ export const routes: Routes = [
     redirectTo: 'dashboard',
   },
   {
+    path: 'v2',
+    loadChildren: () => import('./v2/v2.routes').then(m => m.V2_ROUTES),
+  },
+  {
     path: '',
     component: FullComponent,
     canActivateChild: [AuthGuard],

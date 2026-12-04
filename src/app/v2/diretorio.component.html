@@ -1,0 +1,85 @@
+<header class="pagina-titulo">
+  <div><p>Plataforma</p><h1>Empresas</h1></div>
+  <button type="button" class="botao" (click)="atualizarResumo()" [disabled]="resumo().estado === 'carregando'">
+    <i-tabler name="refresh" aria-hidden="true" /> Atualizar indicadores
+  </button>
+</header>
+
+<section class="superficie indicadores" aria-label="Indicadores globais">
+  @switch (resumo().estado) {
+    @case ('carregando') { <app-v2-estado titulo="Carregando indicadores…" /> }
+    @case ('erro') { <app-v2-estado titulo="Indicadores indisponíveis" [erro]="true" [repetir]="true" (tentativa)="atualizarResumo()" /> }
+    @case ('pronto') {
+      <dl>@for (metrica of metricas(); track metrica.label) {
+        <div><dt>{{ metrica.label }}</dt><dd>{{ metrica.valor | number }}</dd></div>
+      }</dl>
+    }
+  }
+</section>
+
+<section class="superficie diretorio" aria-label="Empresas cadastradas">
+  <div class="ferramentas">
+    <app-v2-busca [valor]="consulta().busca" (enviar)="buscar($event)" />
+    <div class="acoes">
+      <button type="button" class="botao" (click)="filtrar()">
+        <i-tabler name="adjustments-alt" aria-hidden="true" /> Filtros
+        @if (quantidadeFiltros()) { <span class="contador">{{ quantidadeFiltros() }}</span> }
+      </button>
+      @if (quantidadeFiltros() || consulta().busca) {
+        <button type="button" class="botao" (click)="limpar()">Limpar</button>
+      }
+    </div>
+  </div>
+  @let estadoLista = lista();
+  @switch (estadoLista.estado) {
+    @case ('carregando') { <app-v2-estado titulo="Carregando empresas…" /> }
+    @case ('erro') {
+      <app-v2-estado titulo="Empresas indisponíveis" [descricao]="erro(estadoLista.status)"
+        [erro]="true" [repetir]="estadoLista.status !== 401 && estadoLista.status !== 403" (tentativa)="atualizarLista()" />
+    }
+    @case ('pronto') {
+      <p class="resultado" aria-live="polite">{{ estadoLista.dados.totalItens | number }} {{ estadoLista.dados.totalItens === 1 ? 'resultado' : 'resultados' }}</p>
+      @if (!estadoLista.dados.itens.length) {
+        <app-v2-estado titulo="Nenhuma empresa nesta página" descricao="Revise os filtros ou retorne a uma página anterior." />
+      }
+      <app-v2-tabela [linhas]="estadoLista.dados.itens" [colunas]="colunas" [celula]="celula"
+        [total]="estadoLista.dados.totalItens" [pagina]="estadoLista.dados.pagina" [tamanho]="estadoLista.dados.tamanho"
+        [tamanhos]="tamanhos" (paginar)="paginar($event)" />
+    }
+  }
+</section>
+
+<ng-template #celula let-empresa let-coluna="coluna">
+  @let dimensoes = empresa.dimensoes;
+  @switch (coluna) {
+    @case ('empresa') {
+      <a class="empresa-link" [routerLink]="[empresa.id, 'visao-geral']" queryParamsHandling="preserve">{{ empresa.nome }}</a>
+      <span class="detalhe">{{ rotulo(tipos, dimensoes?.tipoEmpresa, 'Tipo não informado') }} · {{ empresa.cidade || 'Cidade não informada' }}</span>
+      @if (empresa.responsavelNome) { <span class="detalhe">{{ empresa.responsavelNome }}</span> }
+    }
+    @case ('assinatura') {
+      @if (dimensoes?.assinatura; as assinatura) {
+        <strong>{{ assinatura.plano || 'Plano não informado' }}</strong>
+        <span class="detalhe">{{ rotulo(assinaturas, assinatura.status) }}</span>
+      } @else { {{ dimensoes ? 'Sem assinatura' : 'Não determinada' }} }
+    }
+    @case ('cadastro') {
+      <app-v2-badge [texto]="rotulo(cadastro, dimensoes?.situacaoCadastral, 'Não determinada')"
+        [tom]="dimensoes?.situacaoCadastral === 'ATIVA' ? 'positivo' : 'neutro'" />
+    }
+    @case ('onboarding') {
+      <app-v2-badge [texto]="rotulo(onboarding, dimensoes?.situacaoOnboarding)"
+        [tom]="dimensoes?.situacaoOnboarding === 'CONCLUIDO' ? 'positivo' : 'neutro'" />
+    }
+    @case ('recencia') {
+      @if (dimensoes?.recencia?.ultimoEventoEm; as evento) {
+        <strong>{{ evento | date:'dd/MM/yyyy' }}</strong>
+      }
+      <span class="detalhe">{{ rotulo(recencia, dimensoes?.recencia?.faixa) }}</span>
+    }
+    @case ('abrir') {
+      <a class="botao abrir" [routerLink]="[empresa.id, 'visao-geral']" queryParamsHandling="preserve"
+        [attr.aria-label]="'Abrir ' + empresa.nome">Abrir</a>
+    }
+  }
+</ng-template>
