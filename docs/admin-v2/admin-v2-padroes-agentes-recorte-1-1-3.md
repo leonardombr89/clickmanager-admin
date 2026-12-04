@@ -35,7 +35,7 @@ As três skills de design pessoais e a skill do diretório pai tiveram seus `SKI
 - [Validação](../standards/validacao.md) reúne comandos reais, critérios de evidência e verificações proporcionais.
 - [README](../../README.md) indica o ponto de entrada e usa instalação reprodutível. A nota antiga que indicava dependências públicas foi atualizada no [procedimento de pacotes privados](../private-package-consumption.md).
 - Os relatórios 1.0, 1.1, 1.1.1 e 1.1.2 receberam uma nota de historicidade. A descrição de navegação do Recorte 1.1 corresponde à entrega original. Para a arquitetura híbrida em vigor, consulte o guia normativo. Evidências e resultados históricos foram preservados.
-- A auditoria arquitetural original local continua sem versionamento. Algumas propostas ali precedem as políticas atuais de identidade, filtros e shell. O AGENTS encaminha para o padrão vigente, preservando esse material no estado da working tree.
+- Na entrega 1.1.3, a auditoria arquitetural original permaneceu local. A consolidação posterior incorporou o [relatório histórico](../auditorias/admin-v2-auditoria-completa.md). Algumas propostas ali precedem as políticas atuais de identidade, filtros e shell.
 
 ## Exercícios de planejamento
 
