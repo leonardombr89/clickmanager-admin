@@ -30,8 +30,12 @@
         </div>
         <div class="col-md-6">
           <ds-field label="Senha" htmlFor="senha" [required]="senhaObrigatoria" [error]="error('senha')">
-            <input id="senha" dsInput formControlName="senha" placeholder="Digite a senha" type="password"
-              maxlength="200" autocomplete="new-password" [invalid]="invalid('senha')">
+            <div class="relative">
+              <input id="senha" dsInput className="pr-12" formControlName="senha" placeholder="Digite a senha"
+                [type]="senha.visible() ? 'text' : 'password'" maxlength="200" autocomplete="new-password"
+                [invalid]="invalid('senha')">
+              <button class="absolute end-1 top-0.5" appPasswordVisibility="senha SMTP" #senha="passwordVisibility"></button>
+            </div>
           </ds-field>
           @if (conexaoAlterada) {
               <p>Ao alterar os dados de conexão do servidor SMTP, informe novamente a senha por segurança.</p>

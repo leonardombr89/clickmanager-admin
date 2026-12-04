@@ -12,6 +12,7 @@ import { MaterialModule } from '../../../material.module';
 import { BrandingComponent } from '../../../layouts/full/vertical/sidebar/branding.component';
 import { AuthService } from '../../../services/auth.service';
 import { ToastrService } from 'src/app/services/toastr.service';
+import { PasswordVisibilityComponent } from '../../../ui/password-visibility';
 
 @Component({
   selector: 'app-boxed-login',
@@ -22,6 +23,7 @@ import { ToastrService } from 'src/app/services/toastr.service';
     FormsModule,
     ReactiveFormsModule,
     BrandingComponent,
+    PasswordVisibilityComponent,
   ],
   templateUrl: './boxed-login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -127,10 +127,19 @@ html.deep_teal_theme {
       background: var(--admin-background);
     }
 
-    :is(a, button, [tabindex], input, select, textarea):focus-visible {
+    :is(a, button, [tabindex], input, select, textarea):focus-visible:not(:where(
+      .mat-mdc-form-field .mat-mdc-input-element, input[data-slot="input"],
+      textarea[data-slot="textarea"], .password-visibility
+    )) {
       outline: 2px solid var(--admin-primary);
       outline-offset: 2px;
     }
+  }
+
+  // Material draws focus on the form-field container; Spartan uses its input ring.
+  .mat-mdc-form-field :is(input, textarea).mat-mdc-input-element:focus-visible,
+  :is(input[data-slot="input"], textarea[data-slot="textarea"]):focus-visible {
+    outline: none;
   }
 
   // Preserve the template's optional dark preference and keep the brand contrast there.

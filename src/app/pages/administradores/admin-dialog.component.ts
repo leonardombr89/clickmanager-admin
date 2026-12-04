@@ -5,12 +5,13 @@ import { finalize, Observable } from 'rxjs';
 import { MaterialModule } from '../../material.module';
 import { ContaAdmin } from '../../models/conta-admin';
 import { AdministradoresService } from './administradores.service';
+import { PasswordVisibilityComponent } from '../../ui/password-visibility';
 
 export type AdminAcao = { tipo: 'novo' } | { tipo: 'editar' | 'situacao' | 'senha'; conta: ContaAdmin };
 
 @Component({
   standalone: true,
-  imports: [MaterialModule, ReactiveFormsModule],
+  imports: [MaterialModule, ReactiveFormsModule, PasswordVisibilityComponent],
   templateUrl: './admin-dialog.component.html',
   styleUrl: './administradores.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

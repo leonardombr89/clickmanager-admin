@@ -5,10 +5,11 @@ import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MaterialModule } from '../../material.module';
 import { AuthService } from '../../services/auth.service';
+import { PasswordVisibilityComponent } from '../../ui/password-visibility';
 
 @Component({
   standalone: true,
-  imports: [AsyncPipe, DatePipe, MaterialModule, ReactiveFormsModule],
+  imports: [AsyncPipe, DatePipe, MaterialModule, ReactiveFormsModule, PasswordVisibilityComponent],
   templateUrl: './minha-conta.component.html',
   styleUrl: './administradores.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

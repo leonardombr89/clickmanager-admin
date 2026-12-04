@@ -14,6 +14,7 @@ import { DsButtonComponent } from 'src/app/ui/button';
 import { DsFieldComponent } from 'src/app/ui/field';
 import { DsInputDirective } from 'src/app/ui/input';
 import { DsCheckboxComponent } from 'src/app/ui/checkbox';
+import { PasswordVisibilityComponent } from 'src/app/ui/password-visibility';
 
 type CampoEmail = 'host' | 'porta' | 'usuario' | 'senha' | 'remetente';
 
@@ -27,8 +28,9 @@ type CampoEmail = 'host' | 'porta' | 'usuario' | 'senha' | 'remetente';
     DsButtonComponent,
     DsFieldComponent,
     DsInputDirective,
-    DsCheckboxComponent
-],
+    DsCheckboxComponent,
+    PasswordVisibilityComponent,
+  ],
   templateUrl: './email-servidor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./email-servidor.component.scss']
