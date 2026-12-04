@@ -1,5 +1,7 @@
 # ClickManager Admin V2 · Refinamento 1.1.1
 
+> Registro histórico do recorte. As instruções permanentes e os guias vigentes partem do [AGENTS.md](../../AGENTS.md).
+
 O contexto de empresa usa navegação dupla no desktop e uma única gaveta no tablet e celular. O diretório abre seus filtros em um painel lateral reutilizável. As páginas de empresa conservam os dados, caminhos e contratos do Recorte 1.1.
 
 ## Navegação e layout

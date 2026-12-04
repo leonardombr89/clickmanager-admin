@@ -1,5 +1,7 @@
 # Identidade visual do ClickManager Admin · Recorte 1.0
 
+> Registro histórico do recorte. As instruções permanentes e os guias vigentes partem do [AGENTS.md](../../AGENTS.md).
+
 Deep Teal é a identidade padrão do Admin. O template existente continua responsável pelo layout, pelos componentes e pela navegação. O menu lateral e o cabeçalho adotam a superfície escura e o conteúdo usa superfícies claras.
 
 ## Diagnóstico e integração

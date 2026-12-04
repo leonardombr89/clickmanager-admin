@@ -1,5 +1,7 @@
 # ClickManager Admin V2 · Recorte 1.1
 
+> Registro histórico do recorte. As instruções permanentes e os guias vigentes partem do [AGENTS.md](../../AGENTS.md).
+
 A arquitetura de menus, o cabeçalho contextual e os filtros deste relatório foram evoluídos no [Recorte 1.1.1](admin-v2-refinamento-recorte-1-1-1.md). O [Recorte 1.1.2](admin-v2-acabamento-recorte-1-1-2.md) refina o diretório e as páginas contextuais. Este documento registra a entrega original e continua sendo a referência para os contratos e a semântica.
 
 O V2 começa no diretório de empresas e abre cada cliente em um contexto próprio. O shell agrupa os atalhos administrativos e mantém a identificação da conta, Minha conta e Sair. Na empresa, uma faixa contextual apresenta nome, ID, tipo cadastral e situação cadastral, com links para Visão geral, Dados e Adoção. O diretório usa a área de conteúdo inteira.

@@ -1,5 +1,7 @@
 # ClickManager Admin V2 · Recorte 1.1.2
 
+> Registro histórico do recorte. As instruções permanentes e os guias vigentes partem do [AGENTS.md](../../AGENTS.md).
+
 O diretório abre a empresa pela linha, oferece mais espaço para pesquisa no celular e recolhe os indicadores secundários. A Visão geral prioriza quatro indicadores, Dados cadastrais agrupa os campos de leitura e Adoção destaca os critérios efetivos de configuração. As telas usam a navegação híbrida do Recorte 1.1.1 e os tokens Deep Teal do Recorte 1.0. [Identidade visual](admin-identidade-visual-recorte-1-0.md) · [Rotas e contratos](admin-v2-recorte-1-1.md) · [Navegação híbrida](admin-v2-refinamento-recorte-1-1-1.md)
 
 A branch `feature/admin-v2-acabamento-1-1-2` parte de `15652968a11855fb7e6f4be7dfa4db46fd10398f`. O Backend estava em `5c9ff55c35c0dfb582e59b054556fc0f37c30b4c`, em `feature/admin-qualidade-informacoes-0-5`, com alterações locais de documentação e scripts. O App estava limpo em `d2a0d277f976502a146268495017292c3d79ec10`, em `fix/admin-seguranca-complementar-0-1-1`. Os dois ficaram nesses estados. No Admin, as alterações locais de foco, visibilidade de senha e o relatório de auditoria foram preservados fora do commit. A definição das dimensões segue o dicionário do Recorte 0.5 no Backend, em `docs/auditorias/admin-qualidade-informacoes-recorte-0-5.md`.
