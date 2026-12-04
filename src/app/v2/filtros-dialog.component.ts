@@ -1,17 +1,17 @@
 import { KeyValuePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { PainelLateralComponent } from './painel-lateral';
 import { dimensoesFiltro, ChaveFiltro, Filtros } from './empresa.model';
 
 @Component({
   selector: 'app-v2-filtros-dialog',
-  imports: [FormsModule, KeyValuePipe, MatDialogModule, MatButtonModule],
+  imports: [FormsModule, KeyValuePipe, PainelLateralComponent, MatButtonModule],
   template: `
-    <h2 mat-dialog-title>Filtros de empresas</h2>
-    <form (ngSubmit)="dialog.close(filtros())">
-      <mat-dialog-content class="campos">
+    <app-v2-painel-lateral titulo="Filtros de empresas">
+      <form id="v2-form-filtros" class="campos" (ngSubmit)="dialog.close(filtros())">
         @for (filtro of opcoes; track filtro.chave) {
           <label>
             {{ filtro.label }}
@@ -25,16 +25,18 @@ import { dimensoesFiltro, ChaveFiltro, Filtros } from './empresa.model';
             </select>
           </label>
         }
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
+      </form>
+      <div painel-rodape class="acoes">
         <button mat-button type="button" (click)="filtros.set({})">Limpar</button>
-        <button mat-button type="button" mat-dialog-close>Cancelar</button>
-        <button mat-flat-button type="submit">Aplicar filtros</button>
-      </mat-dialog-actions>
-    </form>
+        <button mat-flat-button type="submit" form="v2-form-filtros">Aplicar filtros</button>
+      </div>
+    </app-v2-painel-lateral>
   `,
   styles: `
-    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
+    :host { display: block; height: 100%; }
+    .campos { display: grid; gap: 14px; }
+    .acoes { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
+    .acoes button { min-height: 44px; }
     label { display: grid; gap: 5px; font-size: .83rem; font-weight: 600; }
     select { min-height: 38px; width: 100%; border: 1px solid var(--admin-input-border); border-radius: 6px; padding-inline: 8px; color: var(--admin-text); background: var(--admin-surface); font: inherit; }
   `,

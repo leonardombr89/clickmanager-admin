@@ -1,22 +1,50 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject, combineLatest, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { BehaviorSubject, combineLatest, distinctUntilChanged, filter, map, of, startWith, switchMap } from 'rxjs';
 import { EmpresaDetalhe, idEmpresa } from './empresa.model';
 import { carregar, EmpresasApi, Recurso } from './empresas.api';
+
+export const paginasEmpresa = [
+  { rota: 'visao-geral', titulo: 'Visão geral', icon: 'layout-dashboard' },
+  { rota: 'dados', titulo: 'Dados cadastrais', icon: 'file-description' },
+  { rota: 'adocao', titulo: 'Adoção', icon: 'chart-funnel' },
+] as const;
 
 @Injectable()
 export class EmpresaContexto {
   private readonly rota = inject(ActivatedRoute);
   private readonly api = inject(EmpresasApi);
   private readonly revisao = new BehaviorSubject<void>(undefined);
-  private readonly ids = this.rota.paramMap.pipe(map(params => idEmpresa(params.get('empresaId'))), distinctUntilChanged());
-  readonly id = toSignal(this.ids, { initialValue: idEmpresa(this.rota.snapshot.paramMap.get('empresaId')) });
-  readonly detalhe = toSignal(combineLatest([this.ids, this.revisao]).pipe(
-    switchMap(([id]) => id === null
-      ? of<Recurso<EmpresaDetalhe>>({ estado: 'erro', status: 404 })
-      : carregar(this.api.detalhe(id))),
-  ), { initialValue: { estado: 'carregando' } as const });
+  private readonly selecao = inject(Router).events.pipe(
+    filter(evento => evento instanceof NavigationEnd),
+    startWith(null),
+    map(() => {
+      const empresa = this.rota.snapshot.firstChild;
+      return {
+        parametro: empresa?.paramMap.get('empresaId') ?? null,
+        pagina: paginasEmpresa.find(pagina => pagina.rota === empresa?.firstChild?.routeConfig?.path) ?? paginasEmpresa[0],
+      };
+    }),
+  );
+  private readonly parametros = this.selecao.pipe(map(selecao => selecao.parametro), distinctUntilChanged());
+  private readonly atual = toSignal(this.selecao, { requireSync: true });
+  readonly ativo = computed(() => this.atual().parametro !== null);
+  readonly id = computed(() => idEmpresa(this.atual().parametro));
+  readonly pagina = computed(() => this.atual().pagina);
+  readonly detalhe = toSignal(combineLatest([this.parametros, this.revisao]).pipe(
+    switchMap(([parametro]) => {
+      const id = idEmpresa(parametro);
+      if (id !== null) return carregar(this.api.detalhe(id));
+      return of<Recurso<EmpresaDetalhe>>(parametro === null
+        ? { estado: 'carregando' }
+        : { estado: 'erro', status: 404 });
+    }),
+  ), { requireSync: true });
+  readonly empresa = computed(() => {
+    const resultado = this.detalhe();
+    return resultado.estado === 'pronto' ? resultado.dados : null;
+  });
 
   repetir(): void { this.revisao.next(); }
 }

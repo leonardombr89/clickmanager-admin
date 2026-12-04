@@ -1,8 +1,8 @@
 import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, NavigationEnd, Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { LoadingInterceptor } from '../interceptors/loading.interceptor';
 import { LoadingService } from '../services/loading.service';
 import { EmpresaContexto } from './empresa-contexto';
@@ -12,13 +12,23 @@ import { carregar, EmpresasApi, Recurso } from './empresas.api';
 describe('Admin V2 · diretório e contexto', () => {
   let api: EmpresasApi;
   let http: HttpTestingController;
-  let parametrosRota: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let rotaFilha: Partial<ActivatedRouteSnapshot> | null;
+  let eventos: Subject<NavigationEnd>;
+  function entrar(id: string | null, pagina = 'visao-geral'): void {
+    rotaFilha = id === null ? null : {
+      paramMap: convertToParamMap({ empresaId: id }),
+      firstChild: { routeConfig: { path: pagina } } as ActivatedRouteSnapshot,
+    };
+    eventos.next(new NavigationEnd(1, '/v2/empresas', '/v2/empresas'));
+  }
   const detalhe = (id: number) => ({ id, nome: `Empresa ${id}` }) as EmpresaDetalhe;
 
   beforeEach(() => {
-    parametrosRota = new BehaviorSubject(convertToParamMap({ empresaId: '1' }));
+    eventos = new Subject();
+    entrar('1');
     TestBed.configureTestingModule({
-      providers: [{ provide: ActivatedRoute, useValue: { paramMap: parametrosRota, snapshot: { paramMap: parametrosRota.value } } },
+      providers: [{ provide: ActivatedRoute, useValue: { snapshot: { get firstChild() { return rotaFilha; } } } },
+        { provide: Router, useValue: { events: eventos } },
         provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(), EmpresaContexto,
         { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }],
     });
@@ -64,24 +74,49 @@ describe('Admin V2 · diretório e contexto', () => {
   it('descarta respostas antigas em A → B → A e limpa o estado assim que muda o ID', () => {
     const contexto = TestBed.inject(EmpresaContexto);
     const primeira = http.expectOne(req => req.url.endsWith('/empresas/1'));
-    parametrosRota.next(convertToParamMap({ empresaId: '2' }));
+    entrar('2');
     expect(primeira.cancelled).toBeTrue();
     expect(contexto.detalhe().estado).toBe('carregando');
     const segunda = http.expectOne(req => req.url.endsWith('/empresas/2'));
-    parametrosRota.next(convertToParamMap({ empresaId: '1' }));
+    entrar('1');
     expect(segunda.cancelled).toBeTrue();
     http.expectOne(req => req.url.endsWith('/empresas/1')).flush(detalhe(1));
     expect(contexto.detalhe()).toEqual({ estado: 'pronto', dados: detalhe(1) });
 
-    parametrosRota.next(convertToParamMap({ empresaId: '2' }));
+    entrar('2');
     expect(contexto.detalhe()).toEqual({ estado: 'carregando' });
     http.expectOne(req => req.url.endsWith('/empresas/2')).flush(null, { status: 404, statusText: 'Not Found' });
     expect(contexto.detalhe()).toEqual({ estado: 'erro', status: 404 });
-    parametrosRota.next(convertToParamMap({ empresaId: '1' }));
+    entrar('1');
     http.expectOne(req => req.url.endsWith('/empresas/1')).flush(detalhe(1));
     expect(contexto.detalhe()).toEqual({ estado: 'pronto', dados: detalhe(1) });
-    parametrosRota.next(convertToParamMap({ empresaId: 'inválido' }));
+    entrar('inválido');
     expect(contexto.detalhe()).toEqual({ estado: 'erro', status: 404 });
+  });
+
+  it('mantém o detalhe entre páginas e deriva a seleção a partir da navegação', () => {
+    const contexto = TestBed.inject(EmpresaContexto);
+    http.expectOne(req => req.url.endsWith('/empresas/1')).flush(detalhe(1));
+    entrar('1', 'dados');
+    expect(contexto.pagina().titulo).toBe('Dados cadastrais');
+    expect(contexto.empresa()?.id).toBe(1);
+    entrar('1', 'adocao');
+    expect(contexto.pagina().rota).toBe('adocao');
+    http.expectNone(req => req.url.endsWith('/empresas/1'));
+  });
+
+  it('cancela a consulta e limpa a superfície compartilhada ao sair da empresa', () => {
+    const contexto = TestBed.inject(EmpresaContexto);
+    http.expectOne(req => req.url.endsWith('/empresas/1')).flush(detalhe(1));
+    entrar('2');
+    const leitura = http.expectOne(req => req.url.endsWith('/empresas/2'));
+    expect(contexto.ativo()).toBeTrue();
+    expect(contexto.empresa()).toBeNull();
+    entrar(null);
+    expect(leitura.cancelled).toBeTrue();
+    expect(contexto.ativo()).toBeFalse();
+    expect(contexto.empresa()).toBeNull();
+    http.expectNone(req => req.url.endsWith('/empresas/null'));
   });
 
   for (const status of [400, 401, 403, 404]) {

@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
+import { PainelLateral } from './painel-lateral';
 import { PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatest, distinctUntilChanged, map, switchMap } from 'rxjs';
@@ -21,7 +21,7 @@ export class DiretorioComponent {
   private readonly api = inject(EmpresasApi);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
+  private readonly painel = inject(PainelLateral);
   private readonly destroyRef = inject(DestroyRef);
   private readonly buscaRota = this.rota.queryParamMap.pipe(
     map(lerConsulta),
@@ -73,11 +73,18 @@ export class DiretorioComponent {
   }
 
   protected filtrar(): void {
-    this.dialog.open<FiltrosDialogComponent, Filtros, Filtros>(FiltrosDialogComponent, {
-      data: this.consulta().filtros, width: '500px', maxWidth: 'calc(100vw - 24px)', position: { right: '12px' },
+    this.painel.abrir<FiltrosDialogComponent, Filtros, Filtros>(FiltrosDialogComponent, {
+      data: this.consulta().filtros,
     }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(filtros => {
-      if (filtros) this.navegar({ filtros, pagina: 0 });
+      if (filtros && !this.filtrosIguais(filtros, this.consulta().filtros)) {
+        this.navegar({ filtros, pagina: 0 });
+      }
     });
+  }
+
+  private filtrosIguais(a: Filtros, b: Filtros): boolean {
+    const chaves = Object.keys(a) as (keyof Filtros)[];
+    return chaves.length === Object.keys(b).length && chaves.every(chave => a[chave] === b[chave]);
   }
 
   private navegar(alteracoes: Partial<Consulta>): void {

@@ -1,29 +1,14 @@
 @let recurso = contexto.detalhe();
-<section class="cabecalho" aria-label="Contexto da empresa">
-  <div class="topo">
-    <a class="retorno" routerLink="/v2/empresas" queryParamsHandling="preserve"><i-tabler name="arrow-left" aria-hidden="true" /> Empresas</a>
-    @if (contexto.id() !== null) {
-      <button class="trocar" type="button" (click)="trocar()"><i-tabler name="repeat" aria-hidden="true" /> Trocar empresa</button>
-    }
-  </div>
-  @if (recurso.estado === 'pronto') {
-    <h1>{{ recurso.dados.nome }}</h1>
-    <div class="meta">
-      <span>Empresa #{{ recurso.dados.id }}</span>
-      <span>{{ rotulo(tipos, recurso.dados.dimensoes?.tipoEmpresa, 'Tipo não informado') }}</span>
-      <app-v2-badge [texto]="rotulo(cadastro, recurso.dados.dimensoes?.situacaoCadastral, 'Não determinada')"
-        [tom]="recurso.dados.dimensoes?.situacaoCadastral === 'ATIVA' ? 'positivo' : 'neutro'" />
-    </div>
-    <nav aria-label="Navegação da empresa">
-      <a routerLink="visao-geral" queryParamsHandling="preserve" routerLinkActive="atual" ariaCurrentWhenActive="page">Visão geral</a>
-      <a routerLink="dados" queryParamsHandling="preserve" routerLinkActive="atual" ariaCurrentWhenActive="page">Dados</a>
-      <a routerLink="adocao" queryParamsHandling="preserve" routerLinkActive="atual" ariaCurrentWhenActive="page">Adoção</a>
-    </nav>
+<header class="cabecalho">
+  @if (contexto.empresa(); as empresa) {
+    <p class="referencia">Empresas <span aria-hidden="true">/</span> {{ empresa.nome }}</p>
   }
-</section>
+  <h1>{{ contexto.pagina().titulo }}</h1>
+</header>
 @switch (recurso.estado) {
   @case ('carregando') {
-    <div class="estado"><app-v2-estado titulo="Carregando empresa…" [descricao]="'Consultando a empresa #' + contexto.id()" /></div>
+    <div class="estado"><app-v2-estado titulo="Carregando empresa…"
+      [descricao]="contexto.id() ? 'Consultando a empresa #' + contexto.id() : ''" /></div>
   }
   @case ('erro') {
     <div class="estado"><app-v2-estado [titulo]="recurso.status === 404 ? 'Empresa não encontrada' : 'Empresa indisponível'"

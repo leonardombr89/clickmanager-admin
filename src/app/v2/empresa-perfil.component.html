@@ -70,7 +70,6 @@
           <div><dt>Recência dos eventos</dt><dd>{{ rotulo(recencia, dimensoes?.recencia?.faixa) }}</dd></div>
           <div><dt>Último evento registrado</dt><dd>{{ (dimensoes?.recencia?.ultimoEventoEm | date:'dd/MM/yyyy HH:mm') || 'Sem data registrada' }}</dd></div>
         </dl>
-        <a class="acao" routerLink="../adocao" queryParamsHandling="preserve">Ver adoção</a>
       </app-v2-secao>
       <app-v2-secao titulo="Contato">
         <dl>
@@ -78,7 +77,6 @@
           <div><dt>E-mail do responsável</dt><dd>{{ empresa.responsavelEmail || 'Não informado' }}</dd></div>
           <div><dt>Telefone do responsável</dt><dd>{{ empresa.responsavelTelefone || 'Não informado' }}</dd></div>
         </dl>
-        <a class="acao" routerLink="../dados" queryParamsHandling="preserve">Ver dados cadastrais</a>
       </app-v2-secao>
     }
   </div>

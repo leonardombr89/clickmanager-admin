@@ -1,13 +1,13 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { EmpresaContexto } from './empresa-contexto';
 import { assinaturas, ativacao, cadastro, onboarding, recencia, rotulo, tipos } from './empresa.model';
 import { V2Secao } from './v2-ui';
 
 @Component({
   selector: 'app-v2-empresa-perfil',
-  imports: [V2Secao, DatePipe, CurrencyPipe, RouterLink],
+  imports: [V2Secao, DatePipe, CurrencyPipe],
   templateUrl: './empresa-perfil.component.html',
   styleUrl: './empresa-secoes.scss',
 })

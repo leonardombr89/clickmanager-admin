@@ -1,14 +1,25 @@
 :host { display: grid; gap: 16px; min-width: 0; }
-.cabecalho, .estado { border: 1px solid var(--admin-border); border-radius: 9px; background: var(--admin-surface); min-width: 0; }
-.topo, .meta, nav { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.topo { justify-content: space-between; padding: 10px 14px; }
-.retorno, .trocar { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; color: var(--admin-link); text-decoration: none; font-size: .83rem; font-weight: 650; }
-.trocar { border: 1px solid var(--admin-border); border-radius: 6px; padding: 5px 9px; background: var(--admin-surface); }
-.trocar:hover { background: var(--admin-background); }
-i-tabler { width: 16px; height: 16px; }
-h1 { margin: 0; padding: 0 14px; overflow-wrap: anywhere; font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 750; letter-spacing: -.025em; }
-.meta { padding: 7px 14px 12px; color: var(--admin-text-secondary); font-size: .8rem; }
-nav { padding: 0 10px; border-top: 1px solid var(--admin-border); }
-nav a { min-height: 43px; display: flex; align-items: center; padding: 4px 9px; border-bottom: 2px solid transparent; color: var(--admin-text-secondary); font-size: .85rem; font-weight: 600; text-decoration: none; }
-nav a:hover { color: var(--admin-primary); background: var(--admin-background); }
-nav a.atual { border-bottom-color: var(--admin-primary); color: var(--admin-link); }
+.cabecalho { min-width: 0; }
+.referencia {
+  margin: 0 0 4px;
+  color: var(--admin-text-secondary);
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+.referencia span { margin-inline: 4px; }
+h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+.estado {
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+  background: var(--admin-surface);
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .referencia { display: none; }
+}

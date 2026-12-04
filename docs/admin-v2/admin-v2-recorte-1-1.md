@@ -1,5 +1,7 @@
 # ClickManager Admin V2 · Recorte 1.1
 
+A arquitetura de menus, o cabeçalho contextual e os filtros deste relatório foram evoluídos no [Recorte 1.1.1](admin-v2-refinamento-recorte-1-1-1.md). Este documento registra a entrega original e continua sendo a referência para os contratos e a semântica.
+
 O V2 começa no diretório de empresas e abre cada cliente em um contexto próprio. O shell agrupa os atalhos administrativos e mantém a identificação da conta, Minha conta e Sair. Na empresa, uma faixa contextual apresenta nome, ID, tipo cadastral e situação cadastral, com links para Visão geral, Dados e Adoção. O diretório usa a área de conteúdo inteira.
 
 A branch `feature/admin-v2-recorte-1-1` parte de `c27b506a9a6e6a98fceaa028a2cf3d62794e9048`. A raiz do Admin atual continua abrindo o Dashboard, e suas rotas e menu conservam o comportamento anterior. As alterações locais de foco e visibilidade de senha pertencem à entrega anterior e ficaram fora deste commit.
