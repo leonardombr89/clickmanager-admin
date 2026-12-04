@@ -10,11 +10,15 @@
     <div class="secoes">
       <app-v2-secao titulo="Configuração efetiva">
         @if (dados.segmento === 'GRAFICA') {
-          <p><strong>{{ dados.configuracao.concluida ? 'Concluída' : 'Incompleta' }}</strong></p>
+          <app-v2-badge [texto]="dados.configuracao.concluida ? 'Concluída' : 'Incompleta'"
+            [tom]="dados.configuracao.concluida ? 'positivo' : 'atencao'" />
+          @if (progresso(dados.configuracao.criterios); as medida) {
+            <app-v2-progresso [percentual]="medida.percentual" [concluidos]="medida.concluidos" [aplicaveis]="medida.aplicaveis" />
+          }
           @if (dados.configuracao.onboardingIgnorado) { <p class="nota">O onboarding foi ignorado.</p> }
           <ul>
             @for (criterio of dados.configuracao.criterios; track criterio.codigo) {
-              <li class="criterio"><span>{{ humanizar(criterio.codigo) }}</span>
+              <li class="criterio"><span>{{ rotulo(criterios, criterio.codigo, humanizar(criterio.codigo)) }}</span>
                 <app-v2-badge [texto]="criterio.concluido ? 'Concluído' : 'Pendente'" [tom]="criterio.concluido ? 'positivo' : 'atencao'" />
               </li>
             }
@@ -22,44 +26,45 @@
         } @else { <p>{{ dados.segmento === 'DEPOSITO' ? 'Não aplicável para Depósito.' : 'Configuração não determinada.' }}</p> }
       </app-v2-secao>
 
-      <app-v2-secao titulo="Ativação">
-        @if (dados.ativacao.suportada) {
-          <p><strong>{{ dados.ativacao.concluida ? 'Ativada' : 'Pendente' }}</strong></p>
-          @if (dados.ativacao.ativadaEm) { <p class="nota">{{ dados.ativacao.ativadaEm | date:'dd/MM/yyyy HH:mm' }}</p> }
-          <ul>
-            @for (criterio of dados.ativacao.criterios; track criterio.codigo) {
-              <li class="criterio">
-                <div>{{ humanizar(criterio.codigo) }}
-                  @if (criterio.concluidoEm) { <small>{{ criterio.concluidoEm | date:'dd/MM/yyyy HH:mm' }}</small> }
-                </div>
-                <app-v2-badge [texto]="criterio.concluido ? 'Concluído' : 'Pendente'" [tom]="criterio.concluido ? 'positivo' : 'atencao'" />
-              </li>
+      <div class="blocos">
+        <app-v2-secao titulo="Ativação">
+          @if (dados.ativacao.suportada) {
+            <app-v2-badge [texto]="dados.ativacao.concluida ? 'Ativada' : 'Pendente'"
+              [tom]="dados.ativacao.concluida ? 'positivo' : 'atencao'" />
+            @if (dados.ativacao.ativadaEm) { <p class="nota">{{ dados.ativacao.ativadaEm | date:'dd/MM/yyyy HH:mm' }}</p> }
+            <ul>
+              @for (criterio of dados.ativacao.criterios; track criterio.codigo) {
+                <li class="criterio">
+                  <div>{{ rotulo(criterios, criterio.codigo, humanizar(criterio.codigo)) }}
+                    @if (criterio.concluidoEm) { <small>{{ criterio.concluidoEm | date:'dd/MM/yyyy HH:mm' }}</small> }
+                  </div>
+                  <app-v2-badge [texto]="criterio.concluido ? 'Concluído' : 'Pendente'" [tom]="criterio.concluido ? 'positivo' : 'atencao'" />
+                </li>
+              }
+            </ul>
+          } @else { <p>{{ dados.segmento === 'DEPOSITO' ? 'Não aplicável para Depósito.' : 'Ativação não determinada.' }}</p> }
+        </app-v2-secao>
+
+        <app-v2-secao titulo="Marcos registrados">
+          <dl>
+            @if (dados.marcos.empresaCriadaEm; as data) { <div><dt>Cadastro</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
+            @if (dados.marcos.configuracaoConcluidaEm; as data) { <div><dt>Configuração concluída</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
+            @if (dados.marcos.primeiroAcessoEm; as data) { <div><dt>Primeiro acesso</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
+            @if (dados.marcos.primeiroClienteEm; as data) { <div><dt>Primeiro cliente</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
+            @if (dados.marcos.primeiroPedidoEm; as data) { <div><dt>Primeiro pedido</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
+            @if (dados.marcos.primeiraMovimentacaoPedidoEm; as data) { <div><dt>Primeira movimentação</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
+            @if (!dados.marcos.empresaCriadaEm && !dados.marcos.configuracaoConcluidaEm && !dados.marcos.primeiroAcessoEm
+              && !dados.marcos.primeiroClienteEm && !dados.marcos.primeiroPedidoEm && !dados.marcos.primeiraMovimentacaoPedidoEm) {
+              <div><dt>Nenhum marco disponível</dt></div>
             }
-          </ul>
-        } @else { <p>{{ dados.segmento === 'DEPOSITO' ? 'Não aplicável para Depósito.' : 'Ativação não determinada.' }}</p> }
-      </app-v2-secao>
-
-      <app-v2-secao titulo="Marcos registrados">
-        <dl>
-          @if (dados.marcos.empresaCriadaEm; as data) { <div><dt>Cadastro</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
-          @if (dados.marcos.configuracaoConcluidaEm; as data) { <div><dt>Configuração concluída</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
-          @if (dados.marcos.primeiroAcessoEm; as data) { <div><dt>Primeiro acesso</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
-          @if (dados.marcos.primeiroClienteEm; as data) { <div><dt>Primeiro cliente</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
-          @if (dados.marcos.primeiroPedidoEm; as data) { <div><dt>Primeiro pedido</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
-          @if (dados.marcos.primeiraMovimentacaoPedidoEm; as data) { <div><dt>Primeira movimentação</dt><dd>{{ data | date:'dd/MM/yyyy' }}</dd></div> }
-          @if (!dados.marcos.empresaCriadaEm && !dados.marcos.configuracaoConcluidaEm && !dados.marcos.primeiroAcessoEm
-            && !dados.marcos.primeiroClienteEm && !dados.marcos.primeiroPedidoEm && !dados.marcos.primeiraMovimentacaoPedidoEm) {
-            <div><dt>Nenhum marco disponível</dt></div>
-          }
-        </dl>
-      </app-v2-secao>
-
-      <app-v2-secao titulo="Tempo para geração de valor">
-        <dl>
-          <div><dt>Desde o cadastro</dt><dd>{{ duracao(dados.timeToValue.desdeCriacaoSegundos) }}</dd></div>
-          <div><dt>Desde a configuração</dt><dd>{{ duracao(dados.timeToValue.desdeConfiguracaoSegundos) }}</dd></div>
-        </dl>
-      </app-v2-secao>
+          </dl>
+          <h3 class="subsecao">Tempo para geração de valor</h3>
+          <dl>
+            <div><dt>Desde o cadastro</dt><dd>{{ duracao(dados.timeToValue.desdeCriacaoSegundos) }}</dd></div>
+            <div><dt>Desde a configuração</dt><dd>{{ duracao(dados.timeToValue.desdeConfiguracaoSegundos) }}</dd></div>
+          </dl>
+        </app-v2-secao>
+      </div>
 
       <app-v2-secao class="ampla" titulo="Jornadas por usuário habilitado">
         @for (usuario of dados.usuarios; track usuario.usuarioId) {

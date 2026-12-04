@@ -4,13 +4,15 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, combineLatest, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { AdminEmpresaAdocaoResponse } from '../pages/empresas/models/admin-empresa.model';
 import { EmpresaContexto } from './empresa-contexto';
+import { progressoDosCriterios, rotulosCriterios } from './formato-empresa';
+import { V2Progresso } from './v2-indicadores';
 import { rotulo } from './empresa.model';
 import { carregar, EmpresasApi, Recurso } from './empresas.api';
 import { V2Badge, V2Estado, V2Secao, mensagemErro } from './v2-ui';
 
 @Component({
   selector: 'app-v2-empresa-adocao',
-  imports: [DatePipe, V2Secao, V2Badge, V2Estado],
+  imports: [DatePipe, V2Secao, V2Badge, V2Estado, V2Progresso],
   templateUrl: './empresa-adocao.component.html',
   styleUrl: './empresa-secoes.scss',
 })
@@ -33,6 +35,8 @@ export class EmpresaAdocaoComponent {
     IGNORADO: 'Ignorada', ABANDONADO: 'Abandonada',
   };
   protected readonly rotulo = rotulo;
+  protected readonly progresso = progressoDosCriterios;
+  protected readonly criterios = rotulosCriterios;
 
   protected repetir(): void { this.revisao.next(); }
 

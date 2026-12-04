@@ -9,11 +9,12 @@ import { DesignSystemIconsModule } from '../shared/design-system-icons.module';
 import { assinaturas, cadastro, Consulta, Filtros, lerConsulta, onboarding, parametros, recencia, rotulo, tamanhos, tipos } from './empresa.model';
 import { carregar, EmpresasApi } from './empresas.api';
 import { FiltrosDialogComponent } from './filtros-dialog.component';
+import { V2Indicadores } from './v2-indicadores';
 import { V2Badge, V2Busca, V2Estado, V2Tabela, mensagemErro } from './v2-ui';
 
 @Component({
   selector: 'app-v2-diretorio',
-  imports: [RouterLink, DatePipe, DecimalPipe, DesignSystemIconsModule, V2Badge, V2Busca, V2Estado, V2Tabela],
+  imports: [RouterLink, DatePipe, DecimalPipe, DesignSystemIconsModule, V2Badge, V2Busca, V2Estado, V2Indicadores, V2Tabela],
   templateUrl: './diretorio.component.html',
   styleUrl: './diretorio.component.scss',
 })
@@ -42,9 +43,9 @@ export class DiretorioComponent {
     if (resumo.estado !== 'pronto') return [];
     const { total, indicadores } = resumo.dados;
     return [
-      { label: 'Empresas', valor: total },
+      { label: 'Empresas', valor: total, essencial: true },
       { label: 'Cadastro ativo', valor: indicadores.cadastro.ATIVA },
-      { label: 'Assinatura ativa', valor: indicadores.assinatura.ATIVA },
+      { label: 'Assinatura ativa', valor: indicadores.assinatura.ATIVA, essencial: true },
       { label: 'Trial', valor: indicadores.assinatura.TRIAL },
       { label: 'Onboarding em andamento', valor: indicadores.onboarding.EM_ANDAMENTO },
       { label: 'Sem evento recente', valor: indicadores.recencia.SEM_ATIVIDADE_RECENTE + indicadores.recencia.SEM_ATIVIDADE_REGISTRADA },
@@ -53,7 +54,7 @@ export class DiretorioComponent {
   protected readonly colunas = [
     { key: 'empresa', label: 'Empresa' }, { key: 'assinatura', label: 'Assinatura' },
     { key: 'cadastro', label: 'Cadastro' }, { key: 'onboarding', label: 'Onboarding' },
-    { key: 'recencia', label: 'Último evento' }, { key: 'abrir', label: 'Ação' },
+    { key: 'recencia', label: 'Último evento' },
   ];
   protected readonly rotulo = rotulo;
   protected readonly tipos = tipos;

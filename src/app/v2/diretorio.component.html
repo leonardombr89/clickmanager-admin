@@ -10,23 +10,24 @@
     @case ('carregando') { <app-v2-estado titulo="Carregando indicadores…" /> }
     @case ('erro') { <app-v2-estado titulo="Indicadores indisponíveis" [erro]="true" [repetir]="true" (tentativa)="atualizarResumo()" /> }
     @case ('pronto') {
-      <dl>@for (metrica of metricas(); track metrica.label) {
-        <div><dt>{{ metrica.label }}</dt><dd>{{ metrica.valor | number }}</dd></div>
-      }</dl>
+      <app-v2-indicadores [itens]="metricas()" grupoCompactavel="v2-indicadores-empresas" />
     }
   }
 </section>
 
 <section class="superficie diretorio" aria-label="Empresas cadastradas">
   <div class="ferramentas">
-    <app-v2-busca [valor]="consulta().busca" (enviar)="buscar($event)" />
+    <app-v2-busca class="busca-diretorio" [valor]="consulta().busca" (enviar)="buscar($event)" />
     <div class="acoes">
-      <button type="button" class="botao" (click)="filtrar()">
-        <i-tabler name="adjustments-alt" aria-hidden="true" /> Filtros
+      <button type="button" class="botao ferramenta" (click)="filtrar()" title="Filtros"
+        [attr.aria-label]="quantidadeFiltros() ? 'Filtros, ' + quantidadeFiltros() + ' aplicados' : 'Filtros'">
+        <i-tabler name="adjustments-alt" aria-hidden="true" /> <span class="texto-ferramenta">Filtros</span>
         @if (quantidadeFiltros()) { <span class="contador">{{ quantidadeFiltros() }}</span> }
       </button>
       @if (quantidadeFiltros() || consulta().busca) {
-        <button type="button" class="botao" (click)="limpar()">Limpar</button>
+        <button type="button" class="botao ferramenta" (click)="limpar()" aria-label="Limpar pesquisa e filtros" title="Limpar pesquisa e filtros">
+          <i-tabler class="icone-limpar" name="x" aria-hidden="true" /><span class="texto-ferramenta">Limpar</span>
+        </button>
       }
     </div>
   </div>
@@ -53,8 +54,8 @@
   @let dimensoes = empresa.dimensoes;
   @switch (coluna) {
     @case ('empresa') {
-      <a class="empresa-link" [routerLink]="[empresa.id, 'visao-geral']" queryParamsHandling="preserve">{{ empresa.nome }}</a>
-      <span class="detalhe">{{ rotulo(tipos, dimensoes?.tipoEmpresa, 'Tipo não informado') }} · {{ empresa.cidade || 'Cidade não informada' }}</span>
+      <a class="empresa-link" data-v2-linha [routerLink]="[empresa.id, 'visao-geral']" queryParamsHandling="preserve">{{ empresa.nome }}</a>
+      <span class="detalhe">{{ rotulo(tipos, dimensoes?.tipoEmpresa, 'Tipo não informado') }}@if (empresa.cidade) { · {{ empresa.cidade }} }</span>
       @if (empresa.responsavelNome) { <span class="detalhe">{{ empresa.responsavelNome }}</span> }
     }
     @case ('assinatura') {
@@ -76,10 +77,6 @@
         <strong>{{ evento | date:'dd/MM/yyyy' }}</strong>
       }
       <span class="detalhe">{{ rotulo(recencia, dimensoes?.recencia?.faixa) }}</span>
-    }
-    @case ('abrir') {
-      <a class="botao abrir" [routerLink]="[empresa.id, 'visao-geral']" queryParamsHandling="preserve"
-        [attr.aria-label]="'Abrir ' + empresa.nome">Abrir</a>
     }
   }
 </ng-template>

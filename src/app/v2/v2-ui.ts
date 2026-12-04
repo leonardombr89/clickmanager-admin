@@ -53,7 +53,9 @@ export function mensagemErro(status?: number): string {
         <i-tabler name="search" aria-hidden="true" />
         <input #campo type="search" aria-label="Buscar empresa" [value]="valor()" [placeholder]="placeholder()">
       </label>
-      <button type="submit">Buscar</button>
+      <button type="submit" aria-label="Buscar" title="Buscar">
+        <span>Buscar</span><i-tabler name="search" aria-hidden="true" />
+      </button>
     </form>
   `,
   styles: `
@@ -65,6 +67,15 @@ export function mensagemErro(status?: number): string {
     input { width: 100%; padding: 7px 10px 7px 34px; color: var(--admin-text); }
     button { padding: 7px 14px; color: var(--admin-link); cursor: pointer; font-weight: 600; }
     button:hover { background: var(--admin-background); }
+    button i-tabler { display: none; }
+    @media (max-width: 760px) {
+      :host(.busca-diretorio) button { width: 42px; padding: 0; display: grid; place-items: center; }
+      :host(.busca-diretorio) button span { display: none; }
+      :host(.busca-diretorio) button i-tabler { display: block; position: static; color: inherit; }
+      :host(.busca-diretorio) label i-tabler { display: none; }
+      :host(.busca-diretorio) input { padding-inline-start: 10px; }
+      :host(.busca-diretorio) input::placeholder { text-overflow: ellipsis; }
+    }
   `,
 })
 export class V2Busca {
@@ -89,22 +100,26 @@ function paginacaoPtBr(): MatPaginatorIntl {
 
 @Component({
   selector: 'app-v2-tabela',
-  imports: [NgTemplateOutlet, MatPaginatorModule],
+  imports: [NgTemplateOutlet, MatPaginatorModule, DesignSystemIconsModule],
   providers: [{ provide: MatPaginatorIntl, useFactory: paginacaoPtBr }],
   template: `
     <table aria-label="Diretório de empresas" role="table">
       <thead role="rowgroup">
-        <tr role="row">@for (coluna of colunas(); track coluna.key) { <th scope="col" role="columnheader">{{ coluna.label }}</th> }</tr>
+        <tr role="row">
+          @for (coluna of colunas(); track coluna.key) { <th scope="col" role="columnheader">{{ coluna.label }}</th> }
+          <th class="indicacao" aria-hidden="true"></th>
+        </tr>
       </thead>
       <tbody role="rowgroup">
         @for (linha of linhas(); track linha.id) {
-          <tr role="row">
+          <tr role="row" (click)="abrirLinha($event)">
             @for (coluna of colunas(); track coluna.key) {
               <td role="cell">
                 <span class="rotulo" aria-hidden="true">{{ coluna.label }}</span>
                 <ng-container [ngTemplateOutlet]="celula()" [ngTemplateOutletContext]="{ $implicit: linha, coluna: coluna.key }" />
               </td>
             }
+            <td class="indicacao" aria-hidden="true"><i-tabler name="chevron-right" /></td>
           </tr>
         }
       </tbody>
@@ -116,21 +131,27 @@ function paginacaoPtBr(): MatPaginatorIntl {
   styles: `
     :host { display: block; min-width: 0; }
     table { border-collapse: collapse; table-layout: fixed; width: 100%; text-align: left; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--admin-border); overflow-wrap: anywhere; }
+    th, td { padding: 7px 12px; border-bottom: 1px solid var(--admin-border); overflow-wrap: anywhere; }
     th { background: var(--admin-background); color: var(--admin-text-secondary); font-size: .73rem; font-weight: 700; }
-    td { font-size: .82rem; }
-    th:first-child { width: 29%; }
-    th:last-child { width: 90px; }
-    tbody tr:hover { background: var(--admin-background); }
+    td { font-size: .82rem; line-height: 1.3; }
+    th:first-child { width: 30%; }
+    th:nth-child(2), th:nth-child(5) { width: 19%; }
+    .indicacao { width: 38px; padding-inline: 8px 12px; color: var(--admin-text-secondary); }
+    .indicacao i-tabler { display: block; width: 16px; height: 16px; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover, tbody tr:focus-within { background: var(--admin-background); }
+    tbody tr:focus-within .indicacao, tbody tr:hover .indicacao { color: var(--admin-link); }
     .rotulo { display: none; }
     @media (max-width: 760px) {
       table, tbody { display: block; }
       thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-      tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--admin-border); padding: 8px 12px; }
-      td { border: 0; padding: 5px 4px; min-width: 0; }
+      tr { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px;
+        border-bottom: 1px solid var(--admin-border); padding: 11px 30px 11px 12px; }
+      td { border: 0; padding: 0; min-width: 0; }
       td:first-child { grid-column: 1 / -1; }
-      .rotulo { display: block; color: var(--admin-text-secondary); font-size: .69rem; }
+      .rotulo { display: block; color: var(--admin-text-secondary); font-size: .72rem; margin-bottom: 2px; }
       td:first-child .rotulo { display: none; }
+      td.indicacao { position: absolute; top: 13px; right: 8px; width: auto; padding: 0; }
     }
   `,
 })
@@ -143,6 +164,17 @@ export class V2Tabela<T extends { id: number }> {
   readonly tamanho = input.required<number>();
   readonly tamanhos = input.required<number[]>();
   readonly paginar = output<PageEvent>();
+
+  protected abrirLinha(evento: MouseEvent): void {
+    const alvo = evento.target;
+    const linha = evento.currentTarget;
+    if (!(alvo instanceof Element) || !(linha instanceof HTMLElement) || evento.defaultPrevented ||
+      evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.altKey || evento.shiftKey ||
+      alvo.closest('a, button, input, textarea, select, label, summary, [contenteditable], [role="button"], [role="link"]')) return;
+    const selecao = linha.ownerDocument.getSelection();
+    if (selecao && !selecao.isCollapsed && selecao.containsNode(linha, true)) return;
+    linha.querySelector<HTMLAnchorElement>('a[data-v2-linha]')?.click();
+  }
 }
 
 @Component({
@@ -150,7 +182,7 @@ export class V2Tabela<T extends { id: number }> {
   template: `<section><h2>{{ titulo() }}</h2><div class="corpo"><ng-content /></div></section>`,
   styles: `
     :host { display: block; min-width: 0; }
-    section { height: 100%; border: 1px solid var(--admin-border); border-radius: 9px; background: var(--admin-surface); overflow-wrap: anywhere; }
+    section { border: 1px solid var(--admin-border); border-radius: 9px; background: var(--admin-surface); overflow-wrap: anywhere; }
     h2 { margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--admin-border); font-size: .9rem; font-weight: 700; }
     .corpo { padding: 13px 14px; }
   `,
